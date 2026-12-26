@@ -2,4 +2,4 @@ Flask
 gunicorn
 joblib
 pandas
-scikit-learn
+scikit-learn==1.9.1
