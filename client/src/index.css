@@ -1,0 +1,232 @@
+@import "tailwindcss";
+
+/* ---------- Design tokens ---------- */
+:root {
+  color-scheme: dark;
+
+  --bg: #080d1b;
+  --bg-secondary: #0d1425;
+  --card: #111b30;
+  --elevated: #172239;
+
+  --primary: #8b5cf6;
+  --primary-deep: #6d28d9;
+  --accent: #06b6d4;
+
+  --text: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b; /* decorative or large text only: low contrast on cards */
+
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+
+  --border: rgba(148, 163, 184, 0.12);
+  --border-strong: rgba(148, 163, 184, 0.24);
+
+  --font-ui: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-code: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px -18px rgba(0, 0, 0, 0.7);
+  --shadow-primary: 0 8px 20px -10px rgba(139, 92, 246, 0.7);
+  --ring: 0 0 0 3px rgba(6, 182, 212, 0.25);
+
+  --ease: 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ---------- Base elements (Tailwind utilities override these) ---------- */
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    border-color: var(--border);
+  }
+
+  html {
+    background: var(--bg);
+    scrollbar-color: var(--elevated) var(--bg);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background:
+      radial-gradient(70rem 36rem at 50% -12rem, rgba(109, 40, 217, 0.14), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  h1 { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem); font-weight: 700; }
+  h2 { font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem); font-weight: 650; }
+  h3 { font-size: 1.25rem; font-weight: 600; }
+  h4, h5, h6 { font-size: 1rem; font-weight: 600; }
+
+  p { text-wrap: pretty; }
+  small { color: var(--text-secondary); font-size: 0.8125rem; }
+  code, kbd, pre, samp { font-family: var(--font-code); }
+
+  table { font-variant-numeric: tabular-nums; }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin-block: 1.5rem;
+  }
+
+  /* Forms */
+  label {
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"], [type="reset"]),
+  textarea,
+  select {
+    min-height: 2.75rem;
+    padding: 0.625rem 0.875rem;
+    background-color: var(--bg-secondary);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    font-size: 1rem; /* 16px stops iOS zooming on focus */
+    transition: border-color var(--ease), box-shadow var(--ease);
+  }
+
+  textarea { min-height: 7rem; resize: vertical; }
+  option { background: var(--elevated); color: var(--text); }
+  ::placeholder { color: var(--text-secondary); opacity: 0.75; }
+
+  input:not([type="checkbox"], [type="radio"]):hover:not(:disabled),
+  textarea:hover:not(:disabled),
+  select:hover:not(:disabled) {
+    border-color: rgba(148, 163, 184, 0.4);
+  }
+
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    border-color: var(--accent);
+    box-shadow: var(--ring);
+  }
+
+  [aria-invalid="true"] { border-color: var(--danger) !important; }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--primary);
+  }
+
+  input:-webkit-autofill {
+    -webkit-text-fill-color: var(--text);
+    -webkit-box-shadow: 0 0 0 100px var(--bg-secondary) inset;
+  }
+
+  /* Buttons: interaction states for all, filled style only for submit */
+  button,
+  [type="button"],
+  [type="submit"],
+  [type="reset"] {
+    cursor: pointer;
+    transition: background-color var(--ease), border-color var(--ease), color var(--ease),
+      box-shadow var(--ease), filter var(--ease), transform var(--ease);
+  }
+
+  button:hover:not(:disabled) { filter: brightness(1.1); }
+  button:active:not(:disabled) { transform: translateY(1px); }
+
+  button:disabled,
+  input:disabled,
+  textarea:disabled,
+  select:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  [type="submit"] {
+    min-height: 2.75rem;
+    padding: 0.625rem 1.25rem;
+    background: linear-gradient(180deg, #7c3aed, var(--primary-deep));
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    box-shadow: var(--shadow-primary);
+  }
+
+  /* Accessibility and details */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgba(139, 92, 246, 0.4);
+    color: #fff;
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb {
+    background: var(--elevated);
+    border: 2px solid var(--bg);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: #26344f; }
+}
+
+/* ---------- Shared surfaces (apply where markup uses these names) ---------- */
+@layer components {
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.625rem;
+    color: var(--badge, var(--text-secondary));
+    background: color-mix(in srgb, var(--badge, #94a3b8) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--badge, #94a3b8) 30%, transparent);
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .badge-success { --badge: var(--success); }
+  .badge-warning { --badge: var(--warning); }
+  .badge-danger { --badge: #f87171; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
