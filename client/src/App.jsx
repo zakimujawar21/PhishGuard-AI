@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import {
   BrowserRouter,
@@ -70,28 +71,43 @@ function DashboardLayout() {
 
   const user = JSON.parse(localStorage.getItem('user') || 'null')
 
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const token = localStorage.getItem('token')
+  // Fetch dashboard statistics
+  const fetchStats = async () => {
+    try {
+      const token = localStorage.getItem('token')
 
-        const response = await API.get('/scan/stats', {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        })
+      const response = await API.get('/scan/stats', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
 
-        setStats(response.data.data)
-      } catch (error) {
-        console.error('Dashboard stats error:', error)
-      } finally {
-        setStatsLoading(false)
-      }
+      setStats(response.data.data)
+    } catch (error) {
+      console.error('Dashboard stats error:', error)
+    } finally {
+      setStatsLoading(false)
     }
+  }
 
+  useEffect(() => {
     fetchStats()
   }, [])
 
+  // Listen for scan deletion events
+  useEffect(() => {
+    const handleScanDeleted = () => {
+      fetchStats()
+    }
+
+    window.addEventListener('scanDeleted', handleScanDeleted)
+
+    return () => {
+      window.removeEventListener('scanDeleted', handleScanDeleted)
+    }
+  }, [])
+
+  // Check account status
   useEffect(() => {
     let isLoggingOut = false
 
@@ -171,10 +187,16 @@ function DashboardLayout() {
           <div className="rounded-xl bg-gradient-to-b from-[#8B5CF6] to-[#6D28D9] p-2 text-white">
             <ShieldCheck size={22} />
           </div>
+
           <div>
-            <p className="font-bold leading-tight tracking-tight">PhishGuard AI</p>
-            <p className="text-xs text-slate-400">Security Platform</p>
+            <p className="font-bold leading-tight tracking-tight">
+              PhishGuard AI
+            </p>
+            <p className="text-xs text-slate-400">
+              Security Platform
+            </p>
           </div>
+
           <button
             onClick={() => setMenuOpen(false)}
             className={`${iconButton} ml-auto md:hidden`}
@@ -184,13 +206,19 @@ function DashboardLayout() {
           </button>
         </div>
 
-        <p className="mb-2 px-3 text-xs font-medium text-slate-400">Main menu</p>
+        <p className="mb-2 px-3 text-xs font-medium text-slate-400">
+          Main menu
+        </p>
 
         <nav className="space-y-1">
           {navigation.map(({ name, icon: Icon }) => (
             <div
               key={name}
-              className={name === 'Admin Dashboard' ? 'mt-4 border-t border-slate-400/10 pt-4' : ''}
+              className={
+                name === 'Admin Dashboard'
+                  ? 'mt-4 border-t border-slate-400/10 pt-4'
+                  : ''
+              }
             >
               <button
                 onClick={() => {
@@ -207,7 +235,14 @@ function DashboardLayout() {
                 {activePage === name && (
                   <span className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-[#8B5CF6]" />
                 )}
-                <Icon size={18} className={activePage === name ? 'text-violet-300' : ''} />
+
+                <Icon
+                  size={18}
+                  className={
+                    activePage === name ? 'text-violet-300' : ''
+                  }
+                />
+
                 {name}
               </button>
             </div>
@@ -220,6 +255,7 @@ function DashboardLayout() {
               <ShieldCheck className="text-cyan-400" size={17} />
               Stay Protected
             </p>
+
             <p className="mt-2 text-xs leading-relaxed text-slate-400">
               Learn to recognize suspicious links and online threats.
             </p>
@@ -240,9 +276,12 @@ function DashboardLayout() {
             >
               <Menu size={20} />
             </button>
+
             <div className="min-w-0">
               <p className="text-xs text-slate-400">Workspace</p>
-              <h2 className="truncate text-lg font-semibold">{activePage}</h2>
+              <h2 className="truncate text-lg font-semibold">
+                {activePage}
+              </h2>
             </div>
           </div>
 
@@ -253,6 +292,7 @@ function DashboardLayout() {
 
             <div className="flex items-center gap-2 border-l border-slate-400/15 pl-2 sm:pl-4">
               <UserCircle size={28} className="text-violet-400" />
+
               <span className="hidden max-w-40 truncate text-sm font-medium sm:block">
                 {user?.name || 'User'}
               </span>
@@ -285,8 +325,14 @@ function DashboardLayout() {
             <>
               {/* Dashboard Heading */}
               <div className="mb-8">
-                <p className="text-sm font-medium text-cyan-400">Welcome back!</p>
-                <h1 className="mt-1 text-2xl font-bold sm:text-3xl">Security Overview</h1>
+                <p className="text-sm font-medium text-cyan-400">
+                  Welcome back!
+                </p>
+
+                <h1 className="mt-1 text-2xl font-bold sm:text-3xl">
+                  Security Overview
+                </h1>
+
                 <p className="mt-2 text-sm text-slate-400">
                   Monitor your cybersecurity awareness and activity.
                 </p>
@@ -295,26 +341,58 @@ function DashboardLayout() {
               {/* Live Statistics Cards */}
               <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {[
-                  { label: 'URLs Scanned', value: stats.totalScans, icon: Link, tone: 'bg-violet-500/10 text-violet-300' },
-                  { label: 'Safe URLs', value: stats.legitimateURLs, icon: ShieldCheck, tone: 'bg-green-500/10 text-green-400' },
-                  { label: 'Risky URLs', value: stats.phishingURLs, icon: ShieldAlert, tone: 'bg-red-500/10 text-red-400' },
-                  { label: 'Average Confidence', value: `${stats.averageConfidence}%`, icon: Activity, tone: 'bg-cyan-500/10 text-cyan-400' },
+                  {
+                    label: 'URLs Scanned',
+                    value: stats.totalScans,
+                    icon: Link,
+                    tone: 'bg-violet-500/10 text-violet-300',
+                  },
+                  {
+                    label: 'Safe URLs',
+                    value: stats.legitimateURLs,
+                    icon: ShieldCheck,
+                    tone: 'bg-green-500/10 text-green-400',
+                  },
+                  {
+                    label: 'Risky URLs',
+                    value: stats.phishingURLs,
+                    icon: ShieldAlert,
+                    tone: 'bg-red-500/10 text-red-400',
+                  },
+                  {
+                    label: 'Average Confidence',
+                    value: `${stats.averageConfidence}%`,
+                    icon: Activity,
+                    tone: 'bg-cyan-500/10 text-cyan-400',
+                  },
                 ].map(({ label, value, icon: Icon, tone }) => (
-                  <div key={label} className={`${card} p-5 transition-colors hover:border-slate-400/25`}>
+                  <div
+                    key={label}
+                    className={`${card} p-5 transition-colors hover:border-slate-400/25`}
+                  >
                     <div className="flex items-center justify-between gap-3">
-                      <p className="text-sm font-medium text-slate-400">{label}</p>
+                      <p className="text-sm font-medium text-slate-400">
+                        {label}
+                      </p>
+
                       <div className={`rounded-lg p-2 ${tone}`}>
                         <Icon size={18} />
                       </div>
                     </div>
+
                     <h3 className="mt-3 text-3xl font-bold tabular-nums">
                       {statsLoading ? (
-                        <span className="animate-pulse text-slate-500">...</span>
+                        <span className="animate-pulse text-slate-500">
+                          ...
+                        </span>
                       ) : (
                         value
                       )}
                     </h3>
-                    <p className="mt-1 text-xs text-slate-400">Based on your saved URL scans</p>
+
+                    <p className="mt-1 text-xs text-slate-400">
+                      Based on your saved URL scans
+                    </p>
                   </div>
                 ))}
               </div>
@@ -324,11 +402,15 @@ function DashboardLayout() {
                 <div className={`${card} p-5 sm:p-6 xl:col-span-2`}>
                   <div className="mb-5 flex items-start justify-between gap-4">
                     <div>
-                      <h3 className="text-lg font-semibold">Quick URL Scan</h3>
+                      <h3 className="text-lg font-semibold">
+                        Quick URL Scan
+                      </h3>
+
                       <p className="mt-1 text-sm text-slate-400">
                         Check a URL for potential risk indicators.
                       </p>
                     </div>
+
                     <div className="rounded-lg bg-violet-500/10 p-2.5 text-violet-300">
                       <ScanSearch size={22} />
                     </div>
@@ -341,6 +423,7 @@ function DashboardLayout() {
                       placeholder="Enter a URL to analyze..."
                       className="min-w-0 flex-1 rounded-xl border border-slate-400/20 bg-[#080D1B] px-4 py-3 outline-none focus:border-cyan-500"
                     />
+
                     <button
                       onClick={() => setActivePage('URL Scanner')}
                       className="flex items-center justify-center gap-2 rounded-xl bg-[#6D28D9] px-6 py-3 font-semibold text-white transition-colors hover:bg-[#7C3AED]"
@@ -359,11 +442,19 @@ function DashboardLayout() {
                   <div className="mb-4 rounded-lg bg-cyan-500/10 p-2.5 text-cyan-400">
                     <GraduationCap size={22} />
                   </div>
-                  <h3 className="text-lg font-semibold">Security Learning</h3>
+
+                  <h3 className="text-lg font-semibold">
+                    Security Learning
+                  </h3>
+
                   <p className="mt-1 mb-5 text-sm text-slate-400">
                     Improve your awareness of phishing and online threats.
                   </p>
-                  <button onClick={() => setActivePage('Learning Center')} className={`${textLink} mt-auto`}>
+
+                  <button
+                    onClick={() => setActivePage('Learning Center')}
+                    className={`${textLink} mt-auto`}
+                  >
                     Explore Learning <ArrowUpRight size={16} />
                   </button>
                 </div>
@@ -374,13 +465,21 @@ function DashboardLayout() {
                 <div className="rounded-lg bg-[#172239] p-2.5 text-slate-300">
                   <History size={22} />
                 </div>
+
                 <div className="flex-1">
-                  <h3 className="text-lg font-semibold">Recent Activity</h3>
+                  <h3 className="text-lg font-semibold">
+                    Recent Activity
+                  </h3>
+
                   <p className="text-sm text-slate-400">
                     Your URL scan records are available in Scan History.
                   </p>
                 </div>
-                <button onClick={() => setActivePage('Scan History')} className={textLink}>
+
+                <button
+                  onClick={() => setActivePage('Scan History')}
+                  className={textLink}
+                >
                   View Scan History <ArrowUpRight size={16} />
                 </button>
               </div>

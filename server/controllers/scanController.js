@@ -8,10 +8,7 @@ const scanURL = async (req, res) => {
   try {
     const { url } = req.body || {}
 
-    if (
-      typeof url !== 'string' ||
-      !url.trim()
-    ) {
+    if (typeof url !== 'string' || !url.trim()) {
       return res.status(400).json({
         success: false,
         message: 'Please provide a valid URL.'
@@ -50,7 +47,6 @@ const scanURL = async (req, res) => {
 
     const result = await analyzeURL(cleanURL)
 
-    // Validate AI response
     if (
       !result ||
       ![0, 1].includes(result.prediction) ||
@@ -181,8 +177,47 @@ const getScanStats = async (req, res) => {
   }
 }
 
+// Delete one scan belonging to the logged-in user
+const deleteScan = async (req, res) => {
+  try {
+    const { id } = req.params
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid scan ID.'
+      })
+    }
+
+    const deletedScan = await Scan.findOneAndDelete({
+      _id: id,
+      user: req.user.id
+    })
+
+    if (!deletedScan) {
+      return res.status(404).json({
+        success: false,
+        message: 'Scan not found or you are not authorized to delete it.'
+      })
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Scan deleted successfully.'
+    })
+  } catch (error) {
+    console.error('Delete Scan Error:', error.message)
+
+    return res.status(500).json({
+      success: false,
+      message: 'Unable to delete scan.'
+    })
+  }
+}
+
 module.exports = {
   scanURL,
   getScanHistory,
-  getScanStats
+  getScanStats,
+  deleteScan
 }
